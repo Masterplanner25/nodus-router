@@ -7,6 +7,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**Pattern matching is case-sensitive on every platform** (#2). On Windows a
+binding for `"slack"` used to match channel `"SLACK"`; it no longer does. On
+Linux and macOS nothing changes.
+
 **`nodus-session` is now a required dependency** (`>=0.1.1`, which brings
 `nodus-state`). Threaded messages now route; see Fixed.
 
@@ -18,6 +22,10 @@ key is not found again. Peer-scoped keys are unchanged.
 
 ### Fixed
 
+- **#2: Route matching depended on the operating system.** `RouteBinding` used
+  `fnmatch.fnmatch`, which normalises case (and `/` vs `\`) through
+  `os.path.normcase`: case-insensitive on Windows, case-sensitive elsewhere.
+  Every pattern now goes through one helper using `fnmatch.fnmatchcase`.
 - **`resolve()` raised `ValueError` for every message with both a sender and a
   thread.** It built `SessionKey(peer=..., thread=...)`, which the real
   `SessionKey` refuses. A message with a `thread_id` is now thread-scoped,

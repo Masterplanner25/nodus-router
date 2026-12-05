@@ -7,13 +7,25 @@ from dataclasses import dataclass
 from .context import InboundContext
 
 
+def _match(value: str, pattern: str) -> bool:
+    """The one place a pattern is matched (#2).
+
+    ``fnmatch.fnmatch`` runs both sides through ``os.path.normcase``, so it was
+    case-insensitive on Windows and case-sensitive elsewhere, and on Windows
+    also treated forward and back slashes as the same character. A routing decision must
+    not depend on the host OS, and ids are platform-native, so this is
+    ``fnmatchcase``: case-sensitive everywhere.
+    """
+    return fnmatch.fnmatchcase(value, pattern)
+
+
 @dataclass
 class RouteBinding:
     """One routing rule that maps a context pattern to an agent.
 
-    All patterns use :func:`fnmatch.fnmatch` semantics:
-    ``"*"`` matches anything, ``"slack"`` matches exactly, ``"sl*"`` matches
-    any string starting with ``"sl"``.
+    All patterns use :func:`fnmatch.fnmatchcase` semantics, **case-sensitive on
+    every platform**: ``"*"`` matches anything, ``"slack"`` matches ``"slack"``
+    but not ``"Slack"``, ``"sl*"`` matches any string starting with ``"sl"``.
 
     Attributes
     ----------
@@ -34,19 +46,19 @@ class RouteBinding:
 
     def matches(self, ctx: InboundContext) -> bool:
         """Return True if *ctx* satisfies all pattern constraints."""
-        if not fnmatch.fnmatch(ctx.channel_id, self.channel_pattern):
+        if not _match(ctx.channel_id, self.channel_pattern):
             return False
 
         if self.peer_pattern != "*":
-            if not ctx.peer_id or not fnmatch.fnmatch(ctx.peer_id, self.peer_pattern):
+            if not ctx.peer_id or not _match(ctx.peer_id, self.peer_pattern):
                 return False
 
         if self.role_pattern != "*":
-            if not any(fnmatch.fnmatch(role, self.role_pattern) for role in ctx.roles):
+            if not any(_match(role, self.role_pattern) for role in ctx.roles):
                 return False
 
         if self.thread_pattern != "*":
-            if not ctx.thread_id or not fnmatch.fnmatch(ctx.thread_id, self.thread_pattern):
+            if not ctx.thread_id or not _match(ctx.thread_id, self.thread_pattern):
                 return False
 
         return True
