@@ -8,8 +8,8 @@ cd nodus-router
 pip install -e ".[dev]"
 ```
 
-The `dev` extra includes `nodus-session` so `RouteMatch.session_key`
-returns a real `SessionKey` during testing.
+`nodus-session` is a required dependency, so `RouteMatch.session_key` is
+always the real `SessionKey`, in tests as in use.
 
 ## Running tests
 
@@ -20,8 +20,8 @@ pytest tests/ -q
 ## Code style
 
 - Python 3.11+
-- `nodus-session` is optional — the `try/except ImportError` fallback in
-  `resolver.py` must remain; do not import it at module level
+- `nodus-session` is required. Do not add a stand-in `SessionKey` for when it
+  is absent: the one that existed hid a crash on every threaded message
 - `RoutingTable` is thread-safe — use `threading.Lock` for any new state
 - Priority ordering: higher priority = evaluated first (descending sort)
 

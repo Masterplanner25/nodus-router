@@ -6,15 +6,15 @@ Routes an inbound message to an agent and a session scope: `InboundContext`,
 `RouteBinding` (fnmatch patterns on channel, peer, role and thread, plus a `priority`),
 `RoutingTable`, and `RouteResolver`, which returns a `RouteMatch` (`agent_id`,
 `session_key`, `binding`) and falls back to `default_agent_id`. Published to **PyPI** as
-`nodus-router`. No required dependencies; `nodus-session` is the optional `[session]` extra
-and is in `[dev]`.
+`nodus-router`. One required dependency, `nodus-session>=0.1.1` (which requires
+`nodus-state`); it was an optional extra through 0.1.0.
 
 How it relates to Nodus:
 
 - It does **not** depend on `nodus-lang` and is **not** a registered dependent (not in
   `tools/nodus_lang_dependents.json` in `C:\dev\Coding Language`).
-- **`RouteMatch.session_key` comes from nodus-session**, which takes it from nodus-state;
-  `nodus_router/resolver.py` has its own fallback class for when nodus-session is absent.
+- **`RouteMatch.session_key` comes from nodus-session**, which takes it from nodus-state.
+  There is no fallback class any more (see Rules).
 - `C:\dev\claw` declares `nodus-router>=0.1.0`.
 
 ## Running and testing
@@ -50,14 +50,14 @@ Two more that are behaviour, not prose:
   on Windows, case-sensitive on Linux and macOS. On this machine a binding for `"slack"`
   matches channel `"SLACK"`; on a Linux host it would not. Tests run here cannot catch a
   case-sensitivity regression. `fnmatch.fnmatchcase` is the platform-independent form.
-- **The `SessionKey` you get depends on what is installed.** With nodus-session and
-  nodus-state both present it is nodus-state's, and `to_string()` gives
-  `"a!channel:slack!peer:U1"`. With nodus-session installed but not nodus-state (what
-  `nodus-router[session]` alone installs), it is nodus-session's stub and gives `"a"`:
-  every peer of one agent maps to one session. With neither, it is this package's own
-  fallback, which agrees with nodus-state for that case. See nodus-session's `CLAUDE.md`.
-- Keep the `try/except ImportError` around the nodus-session import; it must stay optional
-  (CONTRIBUTING.md).
+- **Never reintroduce a stand-in `SessionKey`.** Through 0.1.0 `resolver.py` had one for
+  when nodus-session was absent. It dropped `thread` (every thread of a channel shared a
+  session), and it accepted a peer and a thread together. The real `SessionKey` refuses
+  that, so with nodus-session installed `resolve()` raised `ValueError` on every threaded
+  message, and nothing noticed because nobody tested with the real class and both fields.
+- **A key is thread-scoped or peer-scoped, never both.** `_build_session_key` picks the
+  thread when `thread_id` is set. `SessionKey` also refuses `!` and `:` in any id, so such
+  an id makes `resolve()` raise.
 
 ## Version: one place
 

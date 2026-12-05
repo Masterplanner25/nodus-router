@@ -7,6 +7,27 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**`nodus-session` is now a required dependency** (`>=0.1.1`, which brings
+`nodus-state`). Threaded messages now route; see Fixed.
+
+**Session keys can change, so the next release is a minor.** An install without
+nodus-session used the stand-in, which keyed every thread-only message of an
+agent as the bare agent id (`"main"`). Those messages now get
+`"main!channel:<channel>!thread:<thread>"`, so a session stored under the old
+key is not found again. Peer-scoped keys are unchanged.
+
+### Fixed
+
+- **`resolve()` raised `ValueError` for every message with both a sender and a
+  thread.** It built `SessionKey(peer=..., thread=...)`, which the real
+  `SessionKey` refuses. A message with a `thread_id` is now thread-scoped,
+  shared by the thread; without one it is scoped to its sender.
+- **Without nodus-session, every thread of a channel shared one session.** The
+  stand-in `SessionKey` used when nodus-session was absent dropped `thread`
+  from `to_string()`, and accepted a peer and a thread together, which is
+  how the crash above went unseen. The stand-in is gone; nodus-session is
+  required.
+
 ---
 
 ## [0.1.0] — 2026-05-31

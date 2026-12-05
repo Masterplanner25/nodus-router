@@ -4,8 +4,8 @@
 
 Maps channel/peer/thread patterns to agent IDs with priority-ordered binding
 rules. Resolves inbound messages to a `RouteMatch` containing the agent ID,
-a `SessionKey`, and the matched binding. No required external dependencies
-— pure stdlib with optional `nodus-session` integration.
+a `SessionKey`, and the matched binding. Pure Python; its one dependency is
+`nodus-session`, whose `SessionKey` (from `nodus-state`) is the session identity.
 
 > **Status:** v0.1.0 — published on [PyPI](https://pypi.org/project/nodus-router/).
 
@@ -15,9 +15,6 @@ a `SessionKey`, and the matched binding. No required external dependencies
 
 ```bash
 pip install nodus-router
-
-# With nodus-session SessionKey integration:
-pip install "nodus-router[session]"
 ```
 
 ---
@@ -126,28 +123,30 @@ resolver = RouteResolver(
 
 match = resolver.resolve(ctx)
 # match.agent_id    — resolved agent
-# match.session_key — SessionKey (from nodus-session if installed, else fallback)
+# match.session_key — nodus-session's SessionKey (see below for its scope)
 # match.binding     — matched RouteBinding | None (None = default fallback)
 ```
 
 ---
 
-## SessionKey integration
+## Session scope
 
-When `nodus-session` is installed, `RouteMatch.session_key` is a real
-`SessionKey` from that package. Without it, a lightweight fallback dataclass
-with the same fields is used — no functionality is lost.
+`RouteMatch.session_key` is nodus-session's `SessionKey`, which is either
+thread-scoped or peer-scoped:
 
-```bash
-pip install "nodus-router[session]"
-```
+- a message with a `thread_id` gets the thread's session, shared by everyone
+  in that thread: `"agent!channel:slack!thread:T1"`;
+- otherwise, the sender's session: `"agent!channel:slack!peer:U1"`.
+
+`SessionKey` refuses `!` and `:` inside an id, so a peer, thread or channel id
+containing either makes `resolve()` raise `ValueError`.
 
 ---
 
 ## Design
 
-- **No required dependencies.** `fnmatch` and `threading` are stdlib.
-  `nodus-session` is optional — a fallback `SessionKey` is used when absent.
+- **One dependency, `nodus-session`.** Session identity has one definition;
+  a local stand-in for it is how two bugs here went unseen (0.1.1).
 - **Priority ordering.** Bindings are sorted by `priority` descending;
   first match wins.
 - **Thread-safe.** `RoutingTable` uses `threading.Lock`.

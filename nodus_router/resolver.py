@@ -7,28 +7,12 @@ from .binding import RouteBinding
 from .context import InboundContext
 from .table import RoutingTable
 
-try:
-    from nodus_session import SessionKey as _SessionKey
-except ImportError:
-    from dataclasses import dataclass as _dc  # type: ignore[assignment]
-
-    @_dc
-    class _SessionKey:  # type: ignore[no-redef]
-        agent_id: str
-        channel: str | None = None
-        peer: str | None = None
-        thread: str | None = None
-
-        def to_string(self):
-            parts = [self.agent_id]
-            if self.channel and self.peer:
-                parts.append(f"channel:{self.channel}")
-                parts.append(f"peer:{self.peer}")
-            return "!".join(parts)
-
-        @classmethod
-        def from_string(cls, raw):
-            return cls(agent_id=raw)
+# Required, not optional. There used to be a stand-in class here for when
+# nodus-session was absent. Its `to_string()` dropped `thread`, so every thread
+# of a channel shared one session, and it accepted a peer and a thread together,
+# which the real SessionKey refuses. That hid the crash `_build_session_key`
+# had for every threaded message (see there).
+from nodus_session import SessionKey as _SessionKey
 
 
 @dataclass
@@ -48,13 +32,17 @@ class RouteMatch:
 
 
 def _build_session_key(agent_id: str, ctx: InboundContext) -> "_SessionKey":
-    """Build a SessionKey from a route match and its context."""
-    return _SessionKey(
-        agent_id=agent_id,
-        channel=ctx.channel_id,
-        peer=ctx.peer_id,
-        thread=ctx.thread_id,
-    )
+    """Build a SessionKey from a route match and its context.
+
+    A ``SessionKey`` is peer-scoped or thread-scoped, never both, and refuses
+    both. A threaded message carries both a sender and a thread, so the thread
+    wins: everyone in a thread shares that conversation, and a message outside
+    any thread is scoped to its sender. Passing both used to raise ``ValueError``
+    from ``resolve()`` on every threaded message.
+    """
+    if ctx.thread_id is not None:
+        return _SessionKey(agent_id=agent_id, channel=ctx.channel_id, thread=ctx.thread_id)
+    return _SessionKey(agent_id=agent_id, channel=ctx.channel_id, peer=ctx.peer_id)
 
 
 class RouteResolver:
