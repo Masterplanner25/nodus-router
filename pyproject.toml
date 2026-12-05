@@ -10,11 +10,13 @@ authors = [{ name = "Shawn Knight" }]
 license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+# nodus-session 0.1.1 is the first that requires nodus-state, the SessionKey's source.
+dependencies = ["nodus-session>=0.1.1"]
 
 [project.optional-dependencies]
-session = ["nodus-session>=0.1.0"]
-dev     = ["pytest>=8.0", "nodus-session>=0.1.0"]
+# Kept so `nodus-router[session]` still resolves; nodus-session is required now.
+session = ["nodus-session>=0.1.1"]
+dev     = ["pytest>=8.0"]
 
 [project.urls]
 Homepage = "https://github.com/Masterplanner25/nodus-router"
