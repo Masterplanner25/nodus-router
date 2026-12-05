@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nodus-router"
-version = "0.1.0"
+version = "0.2.0"
 description = "Route inbound context to agent + session scope via fnmatch binding rules"
 authors = [{ name = "Shawn Knight" }]
 license = { text = "MIT" }

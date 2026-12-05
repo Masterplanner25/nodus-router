@@ -7,6 +7,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.2.0] — 2026-12-05
+
 **Pattern matching is case-sensitive on every platform** (#2). On Windows a
 binding for `"slack"` used to match channel `"SLACK"`; it no longer does. On
 Linux and macOS nothing changes.
@@ -14,7 +18,7 @@ Linux and macOS nothing changes.
 **`nodus-session` is now a required dependency** (`>=0.1.1`, which brings
 `nodus-state`). Threaded messages now route; see Fixed.
 
-**Session keys can change, so the next release is a minor.** An install without
+**Session keys can change, so this is a minor.** An install without
 nodus-session used the stand-in, which keyed every thread-only message of an
 agent as the bare agent id (`"main"`). Those messages now get
 `"main!channel:<channel>!thread:<thread>"`, so a session stored under the old
@@ -73,4 +77,5 @@ Initial release.
 - **No required dependencies** — pure stdlib (`fnmatch`, `threading`,
   `dataclasses`). `nodus-session` is an optional extra.
 
-[0.1.0]: https://github.com/Masterplanner25/nodus-router/releases/tag/v0.1.0
+[0.2.0]: https://github.com/Masterplanner25/nodus-router/releases/tag/v0.2.0
+[0.1.0]: https://pypi.org/project/nodus-router/0.1.0/

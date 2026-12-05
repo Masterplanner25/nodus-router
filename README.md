@@ -7,7 +7,7 @@ rules. Resolves inbound messages to a `RouteMatch` containing the agent ID,
 a `SessionKey`, and the matched binding. Pure Python; its one dependency is
 `nodus-session`, whose `SessionKey` (from `nodus-state`) is the session identity.
 
-> **Status:** v0.1.0 — published on [PyPI](https://pypi.org/project/nodus-router/).
+> **Status:** v0.2.0 — published on [PyPI](https://pypi.org/project/nodus-router/).
 
 ---
 
