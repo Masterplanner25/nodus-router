@@ -91,7 +91,8 @@ binding = RouteBinding(
 )
 ```
 
-Patterns use `fnmatch` — `*` matches any sequence, `?` matches one character.
+Patterns use `fnmatch.fnmatchcase` — `*` matches any sequence, `?` matches one character.
+**Matching is case-sensitive on every platform**: `"slack"` does not match `"Slack"`.
 
 ---
 

@@ -46,10 +46,10 @@ existing tables.
 
 Two more that are behaviour, not prose:
 
-- **Matching uses `fnmatch.fnmatch`, which applies `os.path.normcase`**: case-insensitive
-  on Windows, case-sensitive on Linux and macOS. On this machine a binding for `"slack"`
-  matches channel `"SLACK"`; on a Linux host it would not. Tests run here cannot catch a
-  case-sensitivity regression. `fnmatch.fnmatchcase` is the platform-independent form.
+- **Matching is case-sensitive on every platform** (#2). It used `fnmatch.fnmatch`, which
+  applies `os.path.normcase`: case-insensitive on Windows (and `/` equal to `\`),
+  case-sensitive elsewhere. Every pattern now goes through `_match` in `binding.py`
+  (`fnmatchcase`); `tests/test_matching.py` fails if `fnmatch.fnmatch(` appears in the package.
 - **Never reintroduce a stand-in `SessionKey`.** Through 0.1.0 `resolver.py` had one for
   when nodus-session was absent. It dropped `thread` (every thread of a channel shared a
   session), and it accepted a peer and a thread together. The real `SessionKey` refuses
