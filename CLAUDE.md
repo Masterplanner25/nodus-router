@@ -28,23 +28,19 @@ The language's `.venv` has this package, nodus-session and nodus-state installed
 **There is no CI in this repo**: a local run is the only check before merge. Ruff is not
 configured and runs nowhere; `ruff check .` currently reports unused imports in `tests/`.
 
-## Rules: where the docs and the code disagree
+## Rules
 
-The code and tests are the behaviour; `README.md`, `CHANGELOG.md` and `CONTRIBUTING.md`
-contradict them in three places. Checked 2026-12-05. Do not "fix" the code to match the
-prose without deciding which is intended; a change either way alters routing for
-existing tables.
+The code and tests are the behaviour. `README.md`, `CHANGELOG.md` and `CONTRIBUTING.md`
+used to contradict them in the three places below; the docs were corrected to the code on
+2026-12-05. Do not change the code on any of these without deciding which is intended: a
+change alters routing for existing tables.
 
 - **Priority: lower value wins.** `RoutingTable` sorts ascending (`table.py`), the
   `RouteBinding` docstring says "Lower values are evaluated first", and
-  `tests/test_router.py::test_table_sorted_by_priority` pins it. The README, CHANGELOG
-  0.1.0 entry and CONTRIBUTING all say higher priority is evaluated first.
-- **The method is `RoutingTable.bindings()`.** The README and CHANGELOG name
-  `list_bindings()`, which does not exist.
+  `tests/test_router.py::test_table_sorted_by_priority` pins it.
+- **The method is `RoutingTable.bindings()`.** There is no `list_bindings()`.
 - **The default fallback's `binding` is not `None`.** The resolver returns a synthetic
-  `RouteBinding` for the default agent with `priority=999`; the CHANGELOG says `None`.
-
-Two more that are behaviour, not prose:
+  `RouteBinding` for the default agent with `priority=999`.
 
 - **Matching is case-sensitive on every platform** (#2). It used `fnmatch.fnmatch`, which
   applies `os.path.normcase`: case-insensitive on Windows (and `/` equal to `\`),

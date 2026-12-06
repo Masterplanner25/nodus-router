@@ -46,6 +46,11 @@ key is not found again. Peer-scoped keys are unchanged.
 
 Initial release.
 
+(Corrected on 2026-12-05 to match the code that shipped. The original entry
+said a higher `priority` is evaluated first, named a `list_bindings()` method
+and said the fallback's `binding` is `None`; 0.1.0's code sorts ascending, has
+`bindings()`, and returns a synthetic binding.)
+
 ### Added
 
 - **`InboundContext`** — inbound message context. Fields: `channel_id`,
@@ -53,20 +58,23 @@ Initial release.
   `metadata` (dict, default `{}`).
 
 - **`RouteBinding`** — fnmatch pattern → agent mapping. Fields:
-  `channel_pattern`, `peer_pattern`, `agent_id`, `priority` (int,
-  higher = evaluated first).
+  `agent_id`, `channel_pattern`, `peer_pattern`, `role_pattern`,
+  `thread_pattern` (each default `"*"`), `priority` (int, default 0,
+  lower = evaluated first).
 
 - **`RoutingTable`** — thread-safe ordered binding registry. `add(binding)`,
-  `remove(agent_id)`, `list_bindings()` (sorted by priority descending), `len`.
+  `remove(agent_id)`, `bindings()` (a copy, sorted by priority ascending), `len`.
 
 - **`RouteMatch`** — resolved route. Fields: `agent_id`, `session_key`
   (`SessionKey` from nodus-session if installed, else fallback dataclass),
-  `binding` (`RouteBinding | None`; `None` when default fallback was used).
+  `binding` (the matched `RouteBinding`; when the default fallback was used,
+  a synthetic `RouteBinding` for `default_agent_id` with `priority=999`).
 
 - **`RouteResolver`** — evaluates `RoutingTable` against `InboundContext`.
-  `resolve(ctx)` → `RouteMatch`. Uses `fnmatch` for pattern matching; first
-  binding by priority that matches both `channel_pattern` and `peer_pattern`
-  wins. Falls back to `default_agent_id` when no binding matches.
+  `resolve(ctx)` → `RouteMatch`. Uses `fnmatch` for pattern matching; the
+  first binding in priority order whose channel, peer, role and thread
+  patterns all match wins. Falls back to `default_agent_id` (default `"main"`)
+  when no binding matches.
 
 - **`nodus-session` optional integration** — `RouteMatch.session_key` uses
   `nodus_session.SessionKey` when installed; falls back to an inline dataclass
