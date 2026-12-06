@@ -1,6 +1,6 @@
 # nodus-router
 
-> RouteBinding (fnmatch), RoutingTable (priority-sorted), RouteResolver (default agent fallback).
+> RouteBinding (fnmatch), RoutingTable (priority-sorted, lower first), RouteResolver (default agent fallback).
 > Part of the [Masterplan Infinite Weave](https://www.the-master-plan.com/) ecosystem.
 > Created by Shawn Knight.
 
@@ -8,12 +8,12 @@
 
 ## Status
 
-v0.2.0 — published on PyPI. All GitHub repos aligned at github.com/Masterplanner25.
+v0.2.0 — published on PyPI: https://pypi.org/project/nodus-router/
 
 ## Install
 
 ```
-pip install nodus-router  # once published
+pip install nodus-router
 pip install -e . --no-deps  # dev install
 ```
 

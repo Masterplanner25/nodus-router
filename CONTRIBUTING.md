@@ -23,7 +23,8 @@ pytest tests/ -q
 - `nodus-session` is required. Do not add a stand-in `SessionKey` for when it
   is absent: the one that existed hid a crash on every threaded message
 - `RoutingTable` is thread-safe — use `threading.Lock` for any new state
-- Priority ordering: higher priority = evaluated first (descending sort)
+- Priority ordering: lower `priority` value = evaluated first (ascending sort),
+  pinned by `tests/test_router.py::test_table_sorted_by_priority`
 
 ## Submitting changes
 
